@@ -399,12 +399,22 @@ class App
             return $response;
         }
 
+        $escapedError = htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $escapedMessages = array_map(
+            static fn(mixed $message): string => htmlspecialchars(
+                (string)$message,
+                ENT_QUOTES | ENT_SUBSTITUTE,
+                'UTF-8'
+            ),
+            $messages
+        );
+
         $content = "
         <html>
             <body style='font-family: Arial'>
                 <h2 style='margin-top: 10px'>Oops an error occurred<br/></h2>
-                <b>{$error}</b><br/>
-                <p style='line-height: 24px; font-size: 13px'>". implode('<br/>', $messages)."</p>
+                <b>{$escapedError}</b><br/>
+                <p style='line-height: 24px; font-size: 13px'>". implode('<br/>', $escapedMessages)."</p>
             </body>
         </html>";
 

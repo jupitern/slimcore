@@ -10,10 +10,24 @@ class Session
         if (!array_key_exists('name', $settings)) $settings['name'] = 'app';
         if (!array_key_exists('lifetime', $settings)) $settings['lifetime'] = 3600;
         if (!array_key_exists('save_handler', $settings)) $settings['save_handler'] = 'files';
+        if (!array_key_exists('secure', $settings)) $settings['secure'] = true;
+        if (!array_key_exists('httponly', $settings)) $settings['httponly'] = true;
+        if (!array_key_exists('samesite', $settings)) $settings['samesite'] = 'Lax';
 
         session_name($settings['name']);
         ini_set('session.gc_maxlifetime', $settings['lifetime']);
         ini_set('session.save_handler', $settings['save_handler'] ?? 'files');
+        ini_set('session.cookie_secure', $settings['secure'] ? '1' : '0');
+        ini_set('session.cookie_httponly', $settings['httponly'] ? '1' : '0');
+        ini_set('session.cookie_samesite', $settings['samesite']);
+        session_set_cookie_params([
+            'lifetime' => $settings['lifetime'],
+            'path'     => $settings['path'] ?? '/',
+            'domain'   => $settings['domain'] ?? '',
+            'secure'   => $settings['secure'],
+            'httponly' => $settings['httponly'],
+            'samesite' => $settings['samesite'],
+        ]);
 
         if (isset($settings['save_path']) || isset($settings['filesPath'])) {
             session_save_path($settings['save_path'] ?? $settings['filesPath']);
@@ -23,18 +37,6 @@ class Session
             }
         }
         session_start();
-
-        if (ini_get("session.use_cookies")) {
-            setcookie(
-                $settings['name'],
-                session_id(),
-                time() + $settings['lifetime'],
-                $settings['path'] ?? '/',
-                $settings['domain'] ?? '',
-                $settings['secure'] ?? false,
-                $settings['httponly'] ?? false,
-            );
-        }
     }
 
 

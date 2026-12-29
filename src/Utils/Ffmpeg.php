@@ -80,13 +80,55 @@ class Ffmpeg
     }
 
 
-    public function convertLiveStreamChunk($path, $filename, $params) : bool
+    public function convertLiveStreamChunk(string $path, string $filename, array|string $params) : bool
     {
         $this->error = "";
-        $cmd = $this->ffmpegPath.' -y -i "'.$path.DS.$filename.'" '.$params;
-        shell_exec($cmd);
 
-        return true;
+        $arguments = [
+            $this->ffmpegPath,
+            "-y",
+            "-i",
+            $path.DS.$filename,
+        ];
+
+        if (is_array($params)) {
+            foreach ($params as $param) {
+                if (!is_scalar($param) && !$param instanceof \Stringable) {
+                    $this->error = "Invalid ffmpeg parameter";
+                    return false;
+                }
+                $arguments[] = (string)$param;
+            }
+        } else {
+            $arguments = array_merge($arguments, str_getcsv($params, ' ', '"', '\\'));
+        }
+
+        $stdoutFile = tempnam(sys_get_temp_dir(), "ffmpeg-out-");
+        $stderrFile = tempnam(sys_get_temp_dir(), "ffmpeg-err-");
+
+        if ($stdoutFile === false || $stderrFile === false) {
+            $this->error = "Unable to create ffmpeg output files";
+            return false;
+        }
+
+        $process = proc_open($arguments, [
+            1 => ["file", $stdoutFile, "a"],
+            2 => ["file", $stderrFile, "a"],
+        ]);
+
+        if (!is_resource($process)) {
+            @unlink($stdoutFile);
+            @unlink($stderrFile);
+            $this->error = "Unable to start ffmpeg";
+            return false;
+        }
+
+        $exitCode = proc_close($process);
+        $this->error = file_get_contents($stderrFile) ?: "";
+        @unlink($stdoutFile);
+        @unlink($stderrFile);
+
+        return $exitCode === 0;
     }
 
 

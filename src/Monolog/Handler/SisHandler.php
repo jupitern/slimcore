@@ -39,7 +39,8 @@ class SisHandler extends AbstractProcessingHandler
         \curl_setopt($ch, CURLOPT_POST, true);
         \curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($record));
         \curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        \curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        \curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        \curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         \curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
         try {

@@ -22,8 +22,14 @@ class HttpClient
             $url .= '?'.http_build_query($urlParams);
         }
 
-        if (empty($options)) {
-            $options = ['timeout' => 10, "connect_timeout"  => 10, 'verify' => false];
+        $options = array_merge([
+            'timeout'         => 10,
+            'connect_timeout' => 10,
+            'verify'          => true,
+        ], $options);
+
+        if (($options['verify'] ?? true) === false) {
+            $options['verify'] = true;
         }
 
         $response = match ($method) {

@@ -52,10 +52,8 @@ final class Error extends \Slim\Handlers\ErrorHandler
         }
 
         if (!$displayErrorDetails && !$app->isConsole()) {
-            $errorMsg = $errorCode === 422 ? "Validation error" : $errorMsg;
-            if ($errorCode !== 422) {
-                $messages = [];
-            }
+            $errorMsg = $errorCode === 422 ? "Validation error" : "Internal server error";
+            $messages = $errorCode === 422 ? $messages : [];
         }
 
         return app()->error($errorCode, $errorMsg, $messages);
